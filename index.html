@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une question importante… 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  /* ====== À PERSONNALISER EN BAS DANS LE <script> (CONFIG) ====== */
+  :root{
+    --rose:#ff4d8d; --rose-fonce:#e0306f; --rose-clair:#ffe3ee;
+    --creme:#fff8f3; --texte:#4a2238; --gris:#a08494;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Fredoka',system-ui,sans-serif;color:var(--texte);
+    background:linear-gradient(160deg,#ffd6e5 0%,#ffeef4 45%,#fff3e6 100%);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    overflow-x:hidden;padding:20px;
+  }
+  .coeurs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .coeurs span{position:absolute;bottom:-40px;font-size:22px;opacity:.55;animation:monte linear infinite}
+  @keyframes monte{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+
+  .carte{
+    position:relative;z-index:1;background:var(--creme);border-radius:28px;
+    box-shadow:0 20px 60px rgba(224,48,111,.18);padding:36px 28px;
+    width:100%;max-width:460px;text-align:center;
+  }
+  .etape{display:none;animation:apparait .5s ease}
+  .etape.active{display:block}
+  @keyframes apparait{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+
+  .gros-emoji{font-size:72px;line-height:1;margin-bottom:14px;display:inline-block;animation:bat 1.2s ease-in-out infinite}
+  @keyframes bat{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+  h1{font-size:28px;font-weight:700;line-height:1.25;margin-bottom:8px}
+  h2{font-size:22px;font-weight:600;margin-bottom:6px}
+  p.sous{color:var(--gris);font-size:16px;margin-bottom:26px}
+  .petit-msg{min-height:24px;color:var(--rose-fonce);font-weight:500;margin-top:18px;font-size:15px}
+
+  .boutons{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:70px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:600;transition:transform .2s,background .2s,box-shadow .2s}
+  #btnOui{
+    background:var(--rose);color:#fff;font-size:20px;padding:14px 38px;
+    box-shadow:0 8px 20px rgba(255,77,141,.35);transform-origin:center;
+  }
+  #btnOui:hover{background:var(--rose-fonce)}
+  #btnNon{background:#fff;color:var(--gris);font-size:16px;padding:12px 26px;border:2px solid #f1d5e0;z-index:5;white-space:nowrap}
+  #btnNon.fuit{position:fixed;transition:left .25s ease,top .25s ease}
+
+  /* Formulaire */
+  form{text-align:left}
+  label.titre{display:block;font-weight:600;margin:20px 0 10px;font-size:16px}
+  .ligne{display:flex;gap:10px}
+  input[type=date],select,textarea{
+    width:100%;font-family:inherit;font-size:16px;color:var(--texte);
+    border:2px solid #f1d5e0;background:#fff;border-radius:14px;padding:12px 14px;outline:none;
+  }
+  input[type=date]:focus,select:focus,textarea:focus{border-color:var(--rose)}
+  textarea{resize:vertical;min-height:80px}
+  .choix{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .choix input{display:none}
+  .choix label{
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;
+    border:2px solid #f1d5e0;background:#fff;border-radius:16px;cursor:pointer;
+    font-size:14px;font-weight:500;text-align:center;transition:all .15s;user-select:none;
+  }
+  .choix label .e{font-size:28px}
+  .choix input:checked + label{border-color:var(--rose);background:var(--rose-clair);transform:scale(1.03)}
+  .envoyer{width:100%;margin-top:24px;background:var(--rose);color:#fff;font-size:18px;padding:15px;box-shadow:0 8px 20px rgba(255,77,141,.3)}
+  .envoyer:hover{background:var(--rose-fonce)}
+  .envoyer:disabled{opacity:.6;cursor:wait}
+  .erreur{color:var(--rose-fonce);font-size:14px;margin-top:10px;min-height:18px;text-align:center}
+
+  /* Récap */
+  .recap{background:#fff;border-radius:18px;padding:18px;margin:20px 0;text-align:left;border:2px dashed #f1d5e0;line-height:1.7}
+  .recap b{color:var(--rose-fonce)}
+  .wa{display:inline-block;margin-top:6px;background:#25d366;color:#fff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px}
+  .discret{font-size:13px;color:var(--gris);margin-top:16px}
+</style>
+</head>
+<body>
+
+<div class="coeurs" id="coeurs"></div>
+
+<main class="carte">
+
+  <!-- ÉTAPE 1 : la question -->
+  <section class="etape active" id="etape1">
+    <div class="gros-emoji">💌</div>
+    <h1 id="titreQuestion">Tu veux sortir avec moi ?</h1>
+    <p class="sous">Réfléchis bien. Il n'y a qu'une seule bonne réponse 😌</p>
+    <div class="boutons">
+      <button id="btnOui">Oui 💖</button>
+      <button id="btnNon">Non</button>
+    </div>
+    <div class="petit-msg" id="petitMsg"></div>
+  </section>
+
+  <!-- ÉTAPE 2 : le formulaire -->
+  <section class="etape" id="etape2">
+    <div class="gros-emoji">🥰</div>
+    <h2>Je le savais !!</h2>
+    <p class="sous" style="margin-bottom:6px">Bon, maintenant on organise ça.</p>
+
+    <form id="formDate" novalidate>
+      <label class="titre">📅 Quel soir ?</label>
+      <div class="ligne">
+        <input type="date" id="jour" required>
+        <select id="heure">
+          <option>18h30</option><option>19h00</option><option selected>19h30</option>
+          <option>20h00</option><option>20h30</option><option>21h00</option>
+        </select>
+      </div>
+
+      <label class="titre">✨ On fait quoi ? <span style="font-weight:400;color:var(--gris)">(plusieurs choix possibles)</span></label>
+      <div class="choix" id="choix"></div>
+
+      <label class="titre">💬 Un petit mot, une envie, une exigence ?</label>
+      <textarea id="mot" placeholder="Ex : je veux un dessert, c'est non négociable 🍰"></textarea>
+
+      <button type="submit" class="envoyer" id="btnEnvoyer">C'est réservé ! 💘</button>
+      <div class="erreur" id="erreur"></div>
+    </form>
+  </section>
+
+  <!-- ÉTAPE 3 : confirmation -->
+  <section class="etape" id="etape3">
+    <div class="gros-emoji">🎉</div>
+    <h2>C'est noté !</h2>
+    <p class="sous" style="margin-bottom:0" id="texteConfirm">J'ai bien reçu ta réponse, je m'occupe de tout.</p>
+    <div class="recap" id="recap"></div>
+    <p class="discret">Tenue correcte exigée. Bisous obligatoires. 😘</p>
+  </section>
+
+</main>
+
+<script>
+/* =====================================================================
+   CONFIG — c'est ici que tu personnalises
+   ===================================================================== */
+const CONFIG = {
+  // Son prénom (laisse "" pour juste « Tu veux sortir avec moi ? »)
+  prenom: "Morgane",
+
+  // Ton prénom (pour la signature de l'email)
+  monPrenom: "Aymeric",
+
+  // Notification push via ntfy.sh (gratuit, sans compte) :
+  // installe l'app « ntfy » et abonne-toi à ce sujet. Garde ce nom secret.
+  ntfyTopic: "date-84s60h94m",
+
+  // Optionnel : ton adresse email pour recevoir aussi la réponse par mail.
+  email: "",
+
+  // Les activités proposées : [emoji, libellé]
+  activites: [
+    ["🍝", "Resto en amoureux"],
+    ["🎬", "Ciné + popcorn"],
+    ["🌅", "Coucher de soleil aux Calanques"],
+    ["🛋️", "Plaid, film & pizza"],
+    ["🐶", "Balade avec Maurice"],
+    ["🎁", "Surprise, je te fais confiance"]
+  ],
+
+  // Ce qu'affiche le bouton « Non » à chaque tentative
+  messagesNon: [
+    "T'es sûre ?", "Vraiment ?", "Réfléchis encore 🥺", "Dernière chance !",
+    "Tu vas me briser le cœur 💔", "Même Maurice dit oui 🐶",
+    "Le bouton Oui est juste là 👉", "Allez…", "Bon ok… Oui 🙈"
+  ],
+  // Petit texte qui s'affiche sous les boutons
+  piques: [
+    "Hmm, mauvaise réponse 🤔", "Le bouton est un peu timide…", "Tu fais exprès là 😏",
+    "Je crois que ton doigt a glissé", "Système en panne, seul le Oui fonctionne",
+    "Ça devient gênant 😅", "Je peux faire ça toute la nuit", "Tu sais que tu veux dire oui",
+    "Ok, j'ai changé le bouton pour toi 🙈"
+  ]
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+
+// Titre personnalisé
+if (CONFIG.prenom) $("titreQuestion").textContent = `${CONFIG.prenom}, tu veux sortir avec moi ?`;
+
+// Cœurs qui flottent
+(function coeurs(){
+  const c = $("coeurs"), em = ["💗","💕","💖","❤️","💘"];
+  for (let i = 0; i < 16; i++){
+    const s = document.createElement("span");
+    s.textContent = em[i % em.length];
+    s.style.left = Math.random()*100 + "vw";
+    s.style.fontSize = (16 + Math.random()*20) + "px";
+    s.style.animationDuration = (8 + Math.random()*10) + "s";
+    s.style.animationDelay = (-Math.random()*15) + "s";
+    c.appendChild(s);
+  }
+})();
+
+// ===== Étape 1 : le bouton Non qui fuit =====
+let essais = 0;
+const btnNon = $("btnNon"), btnOui = $("btnOui");
+
+function fuir(e){
+  if (essais >= CONFIG.messagesNon.length - 1) return; // il s'est rendu
+  if (e) e.preventDefault();
+  essais++;
+  btnNon.textContent = CONFIG.messagesNon[essais - 1];
+  $("petitMsg").textContent = CONFIG.piques[(essais - 1) % CONFIG.piques.length];
+  btnOui.style.transform = `scale(${1 + essais * 0.18})`;
+
+  if (essais >= CONFIG.messagesNon.length - 1){
+    // Dernier stade : le Non devient un Oui
+    btnNon.textContent = CONFIG.messagesNon[CONFIG.messagesNon.length - 1];
+    btnNon.classList.remove("fuit");
+    btnNon.style.left = btnNon.style.top = "";
+    return;
+  }
+  const r = btnNon.getBoundingClientRect(), m = 16;
+  const x = m + Math.random() * (window.innerWidth  - r.width  - 2*m);
+  const y = m + Math.random() * (window.innerHeight - r.height - 2*m);
+  btnNon.classList.add("fuit");
+  btnNon.style.left = x + "px";
+  btnNon.style.top  = y + "px";
+}
+btnNon.addEventListener("mouseenter", fuir);
+btnNon.addEventListener("touchstart", fuir, {passive:false});
+btnNon.addEventListener("click", e => {
+  if (essais >= CONFIG.messagesNon.length - 1) direOui(); else fuir(e);
+});
+btnOui.addEventListener("click", direOui);
+
+function confettis(){
+  if (typeof confetti !== "function") return;
+  const fin = Date.now() + 1500;
+  (function frame(){
+    confetti({particleCount:5, angle:60,  spread:60, origin:{x:0}, colors:["#ff4d8d","#ffb3cc","#fff"]});
+    confetti({particleCount:5, angle:120, spread:60, origin:{x:1}, colors:["#ff4d8d","#ffb3cc","#fff"]});
+    if (Date.now() < fin) requestAnimationFrame(frame);
+  })();
+}
+function allerA(n){
+  document.querySelectorAll(".etape").forEach(e => e.classList.remove("active"));
+  $("etape" + n).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function direOui(){
+  btnNon.classList.remove("fuit");
+  btnNon.style.display = "none";
+  confettis();
+  allerA(2);
+}
+
+// ===== Étape 2 : formulaire =====
+const choix = $("choix");
+CONFIG.activites.forEach(([e, txt], i) => {
+  choix.insertAdjacentHTML("beforeend",
+    `<input type="checkbox" id="a${i}" value="${txt}"><label for="a${i}"><span class="e">${e}</span>${txt}</label>`);
+});
+const aujourdhui = new Date(); aujourdhui.setMinutes(aujourdhui.getMinutes() - aujourdhui.getTimezoneOffset());
+$("jour").min = $("jour").value = aujourdhui.toISOString().slice(0,10);
+
+function dateFr(iso){
+  const d = new Date(iso + "T12:00:00");
+  const s = d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+$("formDate").addEventListener("submit", async e => {
+  e.preventDefault();
+  const jour = $("jour").value, heure = $("heure").value, mot = $("mot").value.trim();
+  const activites = [...choix.querySelectorAll("input:checked")].map(i => i.value);
+  if (!jour){ $("erreur").textContent = "Il me faut une date 📅"; return; }
+  if (!activites.length){ $("erreur").textContent = "Choisis au moins une activité ✨"; return; }
+  $("erreur").textContent = "";
+
+  const quand = `${dateFr(jour)} à ${heure}`;
+  const texte = `💘 RDV : ${quand}\n✨ Programme : ${activites.join(", ")}` + (mot ? `\n💬 Mot : ${mot}` : "");
+
+  // Notification push (ntfy) + email optionnel
+  const b = $("btnEnvoyer"); b.disabled = true; b.textContent = "Envoi en cours…";
+  try{
+    const notif = {
+      topic: CONFIG.ntfyTopic,
+      title: `${CONFIG.prenom || "Elle"} a dit OUI !`,
+      message: texte + `\n\n(Tentatives de dire non : ${essais})`,
+      tags: ["heart", "tada"],
+      priority: 5
+    };
+    if (CONFIG.email) notif.email = CONFIG.email;
+    // Pas de Content-Type explicite : évite la requête CORS préalable
+    const r = await fetch("https://ntfy.sh/", {method:"POST", body: JSON.stringify(notif)});
+    if (!r.ok) throw new Error(r.status);
+  }catch{
+    b.disabled = false; b.textContent = "C'est réservé ! 💘";
+    $("erreur").textContent = "Oups, l'envoi a raté. Réessaie ?";
+    return;
+  }
+
+  // Récap
+  $("recap").innerHTML =
+    `<div>📅 <b>${quand}</b></div><div>✨ ${activites.join(" · ")}</div>` +
+    (mot ? `<div>💬 « ${mot.replace(/</g,"&lt;")} »</div>` : "") +
+    (essais ? `<div style="color:var(--gris);font-size:14px;margin-top:6px">(Tentatives de dire non : ${essais} 😏)</div>` : "");
+
+  confettis();
+  allerA(3);
+});
+</script>
+</body>
+</html>
